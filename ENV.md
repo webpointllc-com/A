@@ -47,4 +47,5 @@ Record each machine's result rather than assuming parity:
 ./env_check.sh > "env_state_$(hostname -s)_$(date -u +%Y%m%d).txt" 2>&1
 ```
 
-Verified READY: `Bills-MacBook-Pro`, macOS 15.6.1, Darwin arm64, 2026-07-19.
+Verified READY: `Bills-MacBook-Pro`, macOS 15.6.1, Darwin arm64, 2026-07-19 —
+7 pass, 0 fail, 2 informational warnings (both pref reads, see trap above).

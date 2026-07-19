@@ -1,78 +1,113 @@
 # safari_hands
 
-Drive Safari from the shell with `osascript`. No browser extension, no CDP,
-no automation framework. Works because macOS already exposes Safari to Apple
-Events, and Safari can execute JavaScript in the front document.
+Drive Safari from the shell with `osascript`. No browser extension, no CDP, no
+Selenium, no Playwright, no daemon. Two dependencies: macOS and Safari.
 
-Built and verified 2026-07-19 on Darwin arm64 (Safari front document =
-github.com). Every function below was run live before commit.
-
-## Why this exists
-
-Browser-extension "hands" are tied to a specific browser and a specific
-signed-in account. When that extension is unreachable, the assumption is
-usually "no browser control available." That assumption is wrong on macOS.
-Safari is controllable from any shell that has Apple Events permission.
-
-## One-time setup
-
-1. Safari -> Settings -> Advanced -> check **Show features for web developers**
-2. Safari -> Develop menu -> check **Allow JavaScript from Apple Events**
-3. First `osascript` call will raise a macOS permission prompt for the calling
-   app (Terminal, or whatever process runs the shell). Approve it.
-
-Verify setup:
-
-```bash
-osascript -e 'tell application "Safari" to return URL of front document'
-```
-
-If that prints a URL, you have hands.
-
-## Usage
+Built and verified 2026-07-19 on macOS 15.6.1, Darwin arm64. Every function in
+this repo was executed against a live Safari window before commit.
 
 ```bash
 source ./safari_hands.sh
-
-sf_url                          # where am I
-sf_title                        # page title
-sf_go https://github.com/new    # navigate
-sf_buttons                      # list every clickable label on the page
-sf_click "Create repository"    # click by exact label text
-sf_fill "#repo-name" "myrepo"   # fill an input by CSS selector
-sf_text                         # dump visible page text
-sf_show                         # bring Safari to the front
-sf_tab https://example.com      # open a new tab
-sf_scroll 500                   # scroll down
-sf_say "message"                # blue banner across the top (visual proof)
-sf_clear                        # remove the banner
-sf_js '<any javascript>'        # escape hatch
-
-No passphrase, no prompts. Source it and go.
+sf_go https://github.com
+sf_say "hello"
 ```
 
-## The working pattern
+## Why this exists
 
-Never click blind. Three steps, always:
+Browser automation for an assistant is usually assumed to require a browser
+extension. When that extension is unreachable — wrong account, not installed,
+not signed in — the usual conclusion is "no browser control available."
 
-1. **Enumerate** — `sf_buttons` to see what actually exists on the page.
-2. **Act** — `sf_click` / `sf_fill` against a label you just confirmed.
-3. **Confirm** — `sf_url` or `sf_text` to prove the state changed.
+That conclusion is wrong on macOS. Safari has been scriptable through Apple
+Events for two decades, and it will execute arbitrary JavaScript in the front
+document on request. Any shell with Automation permission has hands.
 
-Step 3 is the part people skip. A click that returns `CLICKED` only proves the
-element was found, not that the page did anything. Read the URL back.
+## Setup
 
-## Failure modes
+```bash
+./env_check.sh
+```
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| `NOT FOUND` from `sf_click` | Label text differs (whitespace, nested spans) | Run `sf_buttons` first, copy exact string |
-| Empty return from `sf_js` | JavaScript-from-Apple-Events disabled | Develop menu, enable it |
-| `-1743` error | Apple Events permission not granted | System Settings -> Privacy -> Automation |
-| Click works, page unchanged | React/SPA ignored a synthetic event | Use `sf_fill` (it dispatches input+change) or dispatch a real MouseEvent |
-| Wrong page acted on | Multiple windows; "front document" is whichever is frontmost | Bring the intended window forward first |
+Read-only. Exit 0 means ready. See [ENV.md](ENV.md) for what it checks and how
+to fix each failure. Short version: enable **Develop → Allow JavaScript from
+Apple Events** in Safari, and approve the Automation prompt the first time it
+appears.
 
-## Scope
+## API
 
-This is a Safari tool. It cannot see or touch Chrome tabs, and it acts only on
-the front document of the frontmost Safari window.
+| call | does |
+|---|---|
+| `sf_url` | URL of the front document |
+| `sf_title` | title of the front document |
+| `sf_show` | bring Safari to the front |
+| `sf_go URL` | navigate the front document, returns the new URL |
+| `sf_tab URL` | open a new tab, returns its URL |
+| `sf_buttons` | list every clickable label on the page |
+| `sf_click "Label"` | click by exact label text |
+| `sf_fill "#sel" "value"` | fill an input; dispatches `input` and `change` |
+| `sf_text` | visible page text, first 4000 chars |
+| `sf_scroll N` | scroll down N pixels (default 500) |
+| `sf_say "msg"` | paint a banner across the top of the page |
+| `sf_clear` | remove the banner |
+| `sf_js '<javascript>'` | escape hatch — run anything |
+
+No prompts, no gate. Source it and go.
+
+## The pattern — three steps, never two
+
+```bash
+sf_buttons                    # 1. ENUMERATE — what actually exists
+sf_click "Create repository"  # 2. ACT — against a label you just confirmed
+sf_url                        # 3. CONFIRM — prove the state changed
+```
+
+Step 3 is the one people drop. `sf_click` returning `CLICKED` proves only that
+an element was found and a click was dispatched. It does not prove the page did
+anything. Modern sites swallow synthetic events constantly. Read the state back.
+
+`sf_say` exists for the same reason: when a human is watching the window, a
+banner is proof the automation is where it claims to be.
+
+## Gotchas
+
+Each of these cost real debugging time. They are in the code as comments too.
+
+**Numbers come back as reals.** Safari coerces a JS number into an AppleScript
+real, so `1+1` returns `2.0`, not `2`. A check comparing against `"2"`
+false-negatives. Probe with a string: `String(1+1)+"-ok"`.
+
+**The preferences lie.** `defaults read com.apple.Safari
+AllowJavaScriptFromAppleEvents` can report `unset` on a machine where the
+feature works perfectly. Never gate on the pref. `env_check.sh` uses a live
+round-trip as the authoritative test and treats pref reads as informational.
+
+**`[ -r /dev/tty ]` lies too.** It reports true in contexts where the read then
+fails. Test by actually opening the device: `(: < /dev/tty) 2>/dev/null`.
+
+**Front document means frontmost.** With several Safari windows open, commands
+land on whichever is frontmost — not necessarily the one you were looking at.
+`sf_show` first if there is any doubt.
+
+## Scope and limits
+
+Safari only. Cannot see or touch Chrome, Firefox, or Edge tabs. Acts only on
+the front document of the frontmost Safari window. macOS only — Apple Events do
+not exist on Linux or Windows.
+
+This is deliberately a small tool. It does not manage sessions, retry, wait for
+selectors, or model page state. It gives you a shell prompt inside a browser
+window and gets out of the way.
+
+## Files
+
+| file | purpose |
+|---|---|
+| `safari_hands.sh` | the tool — source it |
+| `env_check.sh` | preflight; exit 0 = ready |
+| `demo.sh` | visible 20-second proof it works |
+| `ENV.md` | required machine state, per-check fixes |
+| `STEPS.md` | the original session log, real commands and output |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
