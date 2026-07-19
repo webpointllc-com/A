@@ -17,6 +17,7 @@ extension, no CDP, no daemon, no dependencies beyond macOS and Safari.
 | Visual proof (`sf_say` banner) | working |
 | Preflight (`env/env_check.sh`) | working, exit 0 on the Mac, exit 1 off-macOS |
 | Demo (`demo.sh`) | working, ~20s visible run |
+| Tiling (`tile.sh`) | working — Claude left, Safari right, no hidden actions |
 | CI | green |
 | Passphrase gate | REMOVED by design — see Decisions |
 
@@ -40,7 +41,12 @@ Run `./env/capture_state.sh` on a new machine and commit the result.
    installed and is always available on macOS.
 3. **No Docker.** Apple Events cannot exist inside a container. This tool is
    host-bound by nature — that is a documented limit, not an unfinished task.
-4. **Three-step pattern is mandatory.** ENUMERATE, ACT, CONFIRM. A click
+4. **No silent running.** Standing operator rule, 2026-07-19. Every action
+   must be visible on screen as it happens. Run `./tile.sh` at session start so
+   Claude and Safari sit side by side. Use `sf_say` to narrate on the page. If
+   the operator says he sees nothing, stop and produce physical evidence — move
+   the window, paint a banner, write a timestamped file — before continuing.
+5. **Three-step pattern is mandatory.** ENUMERATE, ACT, CONFIRM. A click
    returning `CLICKED` proves an element was found, not that anything changed.
 
 ## Known limits
@@ -49,7 +55,8 @@ Run `./env/capture_state.sh` on a new machine and commit the result.
 - Cannot see Chrome/Firefox/Edge.
 - macOS only.
 - **The window hides behind other apps.** Actions run correctly but look like
-  nothing happened. Tile the windows or use `sf_say` when a human is watching.
+  nothing happened. This caused a real trust failure on 2026-07-19. Mitigation
+  is `./tile.sh` — run it first, every session.
 
 ## Next candidates (none started)
 

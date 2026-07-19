@@ -7,10 +7,15 @@ Built and verified 2026-07-19 on macOS 15.6.1, Darwin arm64. Every function in
 this repo was executed against a live Safari window before commit.
 
 ```bash
+./tile.sh                  # see the browser while it works
 source ./safari_hands.sh
 sf_go https://github.com
 sf_say "hello"
 ```
+
+**No silent running.** Every action this tool takes should be visible on screen
+as it happens. `tile.sh` puts the browser beside your terminal; `sf_say` prints
+what is happening onto the page itself.
 
 ## Why this exists
 
@@ -122,6 +127,7 @@ window and gets out of the way.
 | `safari_hands.sh` | the tool — source it |
 | `env_check.sh` | preflight; exit 0 = ready |
 | `demo.sh` | visible 20-second proof it works |
+| `tile.sh` | Claude left, Safari right — run first so nothing runs unseen |
 | `ENV.md` | required machine state, per-check fixes |
 | `STEPS.md` | the original session log, real commands and output |
 

@@ -2,11 +2,11 @@ host:      Bills-MacBook-Pro
 user:      billmccreary
 os:        Darwin arm64
 macos:     15.6.1
-captured:  2026-07-19T08:22:09Z
-commit:    55cda8d
+captured:  2026-07-19T08:24:23Z
+commit:    f7af3fb
 
 --- env_check ---
-safari_hands env check — 2026-07-19T08:22:09Z
+safari_hands env check — 2026-07-19T08:24:23Z
 host: Bills-MacBook-Pro   user: billmccreary   os: Darwin arm64
 
   OK    macOS (15.6.1)
@@ -14,7 +14,7 @@ host: Bills-MacBook-Pro   user: billmccreary   os: Darwin arm64
   OK    Safari installed
   OK    Safari running
   OK    Apple Events permission granted
-  OK    front document readable: https://github.com/webpointllc-com/A/blob/main/README.md
+  OK    front document readable: https://github.com/webpointllc-com/macbook-control
   OK    JavaScript from Apple Events enabled
   WARN  pref IncludeDevelopMenu=unset
      -> informational only; live test above is what counts

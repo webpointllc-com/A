@@ -8,6 +8,7 @@ chat scrollback, not through a zip on a Desktop.
 ```bash
 git clone https://github.com/webpointllc-com/macbook-control.git
 cd macbook-control
+./tile.sh                   # see the browser while it works
 cat state/STATE.md          # where things are
 ./env/env_check.sh          # can this machine run it? exit 0 = yes
 ./demo.sh                   # 20s of visible proof
@@ -35,5 +36,7 @@ Four commands. No questions to ask anybody.
   so it is not rebuilt by the next person out of ignorance.
 - **Never commit secrets.** No passphrases, no tokens. CI fails the build on
   token-shaped and passphrase-shaped strings.
+- **No silent running.** The operator must be able to see actions as they
+  happen. Anything that works correctly but invisibly is a defect.
 - **A tag is a promise.** Tag only what has been thawed from a clean clone and
   verified, not what merely committed cleanly.
