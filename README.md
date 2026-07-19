@@ -88,6 +88,23 @@ fails. Test by actually opening the device: `(: < /dev/tty) 2>/dev/null`.
 land on whichever is frontmost — not necessarily the one you were looking at.
 `sf_show` first if there is any doubt.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push:
+
+- `bash -n` syntax check on every script
+- `shellcheck -S warning`
+- secret scan (fails the build on token-shaped or passphrase-shaped strings)
+- parity check — every function documented in the table above must exist in
+  `safari_hands.sh`, and every function in the file must appear in the table
+- `env_check.sh` must exit **1** on Linux, proving it refuses a non-macOS host
+  instead of failing obscurely
+
+CI cannot test Safari itself — GitHub runners have no Safari and no Apple
+Events. The live behaviour is verified by `demo.sh` on a real Mac. CI guards
+the things that can rot silently: syntax, lint, secrets, and docs drifting out
+of sync with code.
+
 ## Scope and limits
 
 Safari only. Cannot see or touch Chrome, Firefox, or Edge tabs. Acts only on

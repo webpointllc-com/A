@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: shellcheck + syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: bash syntax check
+        run: |
+          for f in *.sh; do
+            echo "-- $f"
+            bash -n "$f"
+          done
+
+      - name: shellcheck
+        run: shellcheck -S warning -e SC1091 ./*.sh
+
+      - name: no secrets committed
+        run: |
+          # patterns built from fragments so this scanner never matches itself
+          PAT="Kcb""bc|gh""o_|gh""p_|BEGIN [A-Z ]*PRIVATE KEY|api[_-]?key *="
+          if grep -rniE "$PAT" --exclude-dir=.git --exclude-dir=.github . ; then
+            echo "SECRET-LIKE STRING FOUND"; exit 1
+          fi
+          echo "clean"
+
+      - name: every documented function exists
+        run: |
+          missing=0
+          for fn in sf_js sf_url sf_title sf_show sf_go sf_tab sf_buttons \
+                    sf_click sf_fill sf_text sf_scroll sf_say sf_clear; do
+            grep -q "^${fn}()" safari_hands.sh || { echo "MISSING $fn"; missing=1; }
+            grep -q "\`$fn" README.md || echo "warn: $fn not in README table"
+          done
+          exit $missing
+
+  preflight:
+    name: env_check refuses non-macOS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: env_check must exit 1 off-macOS
+        run: |
+          set +e
+          bash env_check.sh; rc=$?
+          set -e
+          if [ "$rc" -ne 1 ]; then
+            echo "expected exit 1 on Linux, got $rc"; exit 1
+          fi
+          echo "correctly refused: exit 1"
