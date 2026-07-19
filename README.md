@@ -29,21 +29,10 @@ osascript -e 'tell application "Safari" to return URL of front document'
 
 If that prints a URL, you have hands.
 
-## Passphrase gate
-
-Every function is passphrase-gated. Enroll once per machine before use:
-
-```bash
-./setup_gate.sh
-```
-
-Only a salted SHA-256 is stored, and it is stored outside this repo at
-`~/.safari_hands/`. See [GATE.md](GATE.md).
-
 ## Usage
 
 ```bash
-source ./safari_hands.sh   # first call prompts for the passphrase
+source ./safari_hands.sh
 
 sf_url                          # where am I
 sf_title                        # page title
@@ -52,7 +41,14 @@ sf_buttons                      # list every clickable label on the page
 sf_click "Create repository"    # click by exact label text
 sf_fill "#repo-name" "myrepo"   # fill an input by CSS selector
 sf_text                         # dump visible page text
+sf_show                         # bring Safari to the front
+sf_tab https://example.com      # open a new tab
+sf_scroll 500                   # scroll down
+sf_say "message"                # blue banner across the top (visual proof)
+sf_clear                        # remove the banner
 sf_js '<any javascript>'        # escape hatch
+
+No passphrase, no prompts. Source it and go.
 ```
 
 ## The working pattern
