@@ -1,0 +1,5 @@
+gate.sha256
+session
+.safari_hands/
+*.bak-*
+env_state_*.txt
