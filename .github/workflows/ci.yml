@@ -16,13 +16,13 @@ jobs:
 
       - name: bash syntax check
         run: |
-          for f in *.sh; do
+          for f in *.sh env/*.sh; do
             echo "-- $f"
             bash -n "$f"
           done
 
       - name: shellcheck
-        run: shellcheck -S warning -e SC1091 ./*.sh
+        run: shellcheck -S warning -e SC1091 ./*.sh ./env/*.sh
 
       - name: no secrets committed
         run: |
@@ -32,6 +32,14 @@ jobs:
             echo "SECRET-LIKE STRING FOUND"; exit 1
           fi
           echo "clean"
+
+      - name: state file must exist and name the current status
+        run: |
+          test -f state/STATE.md || { echo "state/STATE.md missing"; exit 1; }
+          grep -q "^## Status:" state/STATE.md || { echo "STATE.md has no Status line"; exit 1; }
+          test -d state/hosts && ls state/hosts/*.txt >/dev/null 2>&1 \
+            || { echo "no host captures in state/hosts/"; exit 1; }
+          echo "state present"
 
       - name: every documented function exists
         run: |
@@ -51,7 +59,7 @@ jobs:
       - name: env_check must exit 1 off-macOS
         run: |
           set +e
-          bash env_check.sh; rc=$?
+          bash env/env_check.sh; rc=$?
           set -e
           if [ "$rc" -ne 1 ]; then
             echo "expected exit 1 on Linux, got $rc"; exit 1

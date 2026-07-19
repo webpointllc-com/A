@@ -1,0 +1,26 @@
+host:      Bills-MacBook-Pro
+user:      billmccreary
+os:        Darwin arm64
+macos:     15.6.1
+captured:  2026-07-19T08:22:09Z
+commit:    55cda8d
+
+--- env_check ---
+safari_hands env check — 2026-07-19T08:22:09Z
+host: Bills-MacBook-Pro   user: billmccreary   os: Darwin arm64
+
+  OK    macOS (15.6.1)
+  OK    osascript present
+  OK    Safari installed
+  OK    Safari running
+  OK    Apple Events permission granted
+  OK    front document readable: https://github.com/webpointllc-com/A/blob/main/README.md
+  OK    JavaScript from Apple Events enabled
+  WARN  pref IncludeDevelopMenu=unset
+     -> informational only; live test above is what counts
+  WARN  pref AllowJavaScriptFromAppleEvents=unset
+     -> informational only; may read 'unset' while still working
+
+pass=7 fail=0 warn=2
+STATE: READY
+exit: 0

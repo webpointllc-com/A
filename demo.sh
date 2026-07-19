@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-bash env_check.sh >/dev/null 2>&1 || { echo "env not ready — run ./env_check.sh"; exit 1; }
+bash env/env_check.sh >/dev/null 2>&1 || { echo "env not ready — run ./env/env_check.sh"; exit 1; }
 # shellcheck source=safari_hands.sh
 . ./safari_hands.sh
 

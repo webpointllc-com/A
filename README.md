@@ -1,4 +1,4 @@
-# safari_hands
+# macbook-control
 
 Drive Safari from the shell with `osascript`. No browser extension, no CDP, no
 Selenium, no Playwright, no daemon. Two dependencies: macOS and Safari.
@@ -25,7 +25,7 @@ document on request. Any shell with Automation permission has hands.
 ## Setup
 
 ```bash
-./env_check.sh
+./env/env_check.sh
 ```
 
 Read-only. Exit 0 means ready. See [ENV.md](ENV.md) for what it checks and how
